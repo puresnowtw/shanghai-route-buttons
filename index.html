@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 上海行程每日動線圖</title>
+</head>
+<body>
+<div id="sh-route-daily" class="sh-route-daily">
+  <style>
+    body {
+      margin: 0;
+      background: #fff7e8;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    #sh-route-daily {
+      --background: #fff7e8;
+      --foreground: #34251f;
+      --card: #fffdf6;
+      --card-foreground: #34251f;
+      --primary: #2f6f88;
+      --primary-foreground: #ffffff;
+      --secondary: #f6ead6;
+      --secondary-foreground: #34251f;
+      --muted-foreground: #6b5a4d;
+      --accent: #a7d9e8;
+      --border: #dec7a8;
+      --destructive: #df513b;
+      --land: #f7f1df;
+      --park: #dfeccd;
+      --road: #f4d79b;
+      --road-main: #f0bd59;
+      --water: #b9e3ef;
+      --poi: #ffffff;
+      --hotel: #b84f2d;
+      --airport: #3d6f99;
+      --route-1: var(--viz-series-1, #1f78a5);
+      --route-2: var(--viz-series-2, #2396b4);
+      --route-3: var(--viz-series-3, #3c9a6b);
+      --route-4: var(--viz-series-4, #7ca342);
+      --route-5: var(--viz-series-5, #e39a13);
+      --route-6: var(--viz-series-6, #e77719);
+      --route-7: var(--destructive, #df513b);
+      color: var(--foreground, #34251f);
+      background: var(--background, #fff7e8);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    #sh-route-daily .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    #sh-route-daily button {
+      border: 1px solid var(--border, #d8c4a8);
+      background: var(--secondary, #f6ead6);
+      color: var(--secondary-foreground, #34251f);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #sh-route-daily button[aria-pressed="true"] {
+      background: var(--primary, #2f6f88);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #2f6f88);
+    }
+
+    #sh-route-daily .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--foreground, #34251f);
+      border: 1px solid var(--border, #d8c4a8);
+      background: var(--card, #fffdf6);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #sh-route-daily .toggle input {
+      margin: 0;
+    }
+
+    #sh-route-daily .summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      color: var(--foreground, #34251f);
+    }
+
+    #sh-route-daily .summary strong {
+      font-weight: 600;
+    }
+
+    #sh-route-daily .summary small {
+      color: var(--muted-foreground, #6b5a4d);
+    }
+
+    #sh-route-daily .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+      gap: 14px;
+      align-items: start;
+    }
+
+    #sh-route-daily svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border, #dec7a8);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--card, #fffdf6) 80%, var(--background, #fff7e8));
+    }
+
+    #sh-route-daily .panel {
+      border: 1px solid var(--border, #dec7a8);
+      background: var(--card, #fffdf6);
+      color: var(--card-foreground, #34251f);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    #sh-route-daily .panel h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    #sh-route-daily .route-list {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    #sh-route-daily .route-list li {
+      margin: 6px 0;
+    }
+
+    #sh-route-daily .muted {
+      color: var(--muted-foreground, #6b5a4d);
+    }
+
+    #sh-route-daily .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 10px;
+      font-size: .92rem;
+      color: var(--muted-foreground, #6b5a4d);
+    }
+
+    #sh-route-daily .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    @media (max-width: 760px) {
+      #sh-route-daily {
+        padding: 10px;
+      }
+
+      #sh-route-daily .stage {
+        grid-template-columns: 1fr;
+      }
+
+      #sh-route-daily button {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+
+  <div class="toolbar" aria-label="每日行程切換">
+    <button type="button" data-day="all" aria-pressed="true">全部</button>
+    <button type="button" data-day="0" aria-pressed="false">07.05</button>
+    <button type="button" data-day="1" aria-pressed="false">07.06</button>
+    <button type="button" data-day="2" aria-pressed="false">07.07</button>
+    <button type="button" data-day="3" aria-pressed="false">07.08</button>
+    <button type="button" data-day="4" aria-pressed="false">07.09</button>
+    <button type="button" data-day="5" aria-pressed="false">07.10</button>
+    <button type="button" data-day="6" aria-pressed="false">07.11</button>
+    <label class="toggle">
+      <input id="sh-route-show-all-labels" type="checkbox">
+      顯示全部地點名稱
+    </label>
+  </div>
+
+  <div class="summary" aria-live="polite">
+    <strong id="sh-route-title">全部行程總覽</strong>
+    <small id="sh-route-note">顯示 7 天的活動範圍圈與行程動線；點選日期可單獨查看當天路線。</small>
+  </div>
+
+  <div class="stage">
+    <svg id="sh-route-map" viewBox="0 0 1000 650" role="img" aria-label="上海七天行程活動範圍與動線圖"></svg>
+    <aside class="panel">
+      <h3 id="sh-route-panel-title">路線順序</h3>
+      <ol id="sh-route-list" class="route-list"></ol>
+      <div id="sh-route-legend" class="legend"></div>
+      <p class="muted">位置為活動範圍示意；飯店、商場、店舖型地點依公開地址或周邊地標估算，實際交通請以導航 App 為準。</p>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("sh-route-daily");
+      const svg = document.getElementById("sh-route-map");
+      const title = document.getElementById("sh-route-title");
+      const note = document.getElementById("sh-route-note");
+      const panelTitle = document.getElementById("sh-route-panel-title");
+      const list = document.getElementById("sh-route-list");
+      const legend = document.getElementById("sh-route-legend");
+      const showAllLabels = document.getElementById("sh-route-show-all-labels");
+      const buttons = Array.from(root.querySelectorAll("button[data-day]"));
+      let activeDay = "all";
+
+      const colors = [
+        "var(--route-1)",
+        "var(--route-2)",
+        "var(--route-3)",
+        "var(--route-4)",
+        "var(--route-5)",
+        "var(--route-6)",
+        "var(--route-7)"
+      ];
+
+      const points = {
+        PVG: ["浦東機場", 121.80528, 31.14333, "airport"],
+        Manxin: ["漫心府", 121.69, 31.105, "hotel"],
+        Disney: ["迪士尼", 121.65525, 31.145806, "poi"],
+        Hotel: ["虹橋中心酒店", 121.39, 31.18, "hotel"],
+        Wukang: ["武康大樓", 121.433621, 31.206272, "poi"],
+        IAPM: ["iapm", 121.458, 31.218, "poi"],
+        Huaihai: ["淮海路", 121.468, 31.223, "poi"],
+        Xintiandi: ["新天地", 121.475, 31.219, "poi"],
+        Bund: ["外灘", 121.49, 31.24, "poi"],
+        Magnolia: ["玉蘭廣場店", 121.505, 31.252, "poi"],
+        NorthBund: ["北外灘", 121.505, 31.255, "poi"],
+        Yuyuan: ["豫園", 121.492, 31.228, "poi"],
+        CityGod: ["城隍廟", 121.4925, 31.227, "poi"],
+        Lujiazui: ["陸家嘴", 121.502, 31.238, "poi"],
+        Nanjing: ["南京路", 121.478, 31.237, "poi"],
+        Zhujiajiao: ["朱家角", 121.049, 31.105, "poi"],
+        K11: ["K11", 121.477, 31.224, "poi"],
+        Starbucks: ["星巴克臻選", 121.464, 31.232, "poi"],
+        LVE: ["LVE輪", 121.468, 31.244, "poi"],
+        JoyCity: ["靜安大悅城", 121.473, 31.249, "poi"],
+        GateM: ["Gate M", 121.459, 31.165, "poi"]
+      };
+
+      const days = [
+        {
+          date: "07.05",
+          label: "抵達上海",
+          note: "浦東機場到迪士尼度假區住宿，活動範圍在上海東南側。",
+          stops: [["PVG", "19:30"], ["Manxin", "20:30"]]
+        },
+        {
+          date: "07.06",
+          label: "迪士尼日",
+          note: "整天集中在迪士尼度假區與住宿點附近，是範圍最集中的一天。",
+          stops: [["Manxin", "08:00"], ["Disney", "09:00"], ["Manxin", "22:00"]]
+        },
+        {
+          date: "07.07",
+          label: "市區散策",
+          note: "由虹橋住宿出發，橫向走徐匯、淮海路、新天地、外灘到北外灘。",
+          stops: [["Hotel", "08:30"], ["Wukang", "09:30"], ["IAPM", "10:45"], ["Huaihai", "13:00"], ["Xintiandi", "14:30"], ["Bund", "16:30"], ["Magnolia", "17:45"], ["NorthBund", "19:30"], ["Hotel", "21:00"]]
+        },
+        {
+          date: "07.08",
+          label: "老城廂 x 陸家嘴",
+          note: "由虹橋住宿到豫園、城隍廟，再跨到陸家嘴，下午回南京路與住宿點。",
+          stops: [["Hotel", "09:00"], ["Yuyuan", "10:00"], ["CityGod", "12:20"], ["Lujiazui", "13:15"], ["Nanjing", "14:30"], ["Hotel", "21:00"]]
+        },
+        {
+          date: "07.09",
+          label: "古鎮漫遊",
+          note: "西到朱家角，再回市中心 K11，這天跨區距離最大。",
+          stops: [["Hotel", "09:00"], ["Zhujiajiao", "10:00"], ["K11", "17:00"], ["Hotel", "20:30"]]
+        },
+        {
+          date: "07.10",
+          label: "咖啡 x 購物",
+          note: "先在市中心咖啡與商場活動，傍晚南下徐匯西岸 Gate M。",
+          stops: [["Hotel", "09:00"], ["Starbucks", "10:00"], ["LVE", "11:00"], ["JoyCity", "14:30"], ["GateM", "17:00"], ["Hotel", "21:15"]]
+        },
+        {
+          date: "07.11",
+          label: "返程",
+          note: "由虹橋中心酒店往浦東機場，橫跨上海市區到東側機場。",
+          stops: [["Hotel", "07:30"], ["PVG", "08:30"]]
+        }
+      ];
+
+      const lonMin = 121.0;
+      const lonMax = 121.84;
+      const latMin = 31.075;
+      const latMax = 31.305;
+      const pad = { left: 46, top: 40, width: 900, height: 540 };
+
+      const project = (lon, lat) => [
+        pad.left + ((lon - lonMin) / (lonMax - lonMin)) * pad.width,
+        pad.top + ((latMax - lat) / (latMax - latMin)) * pad.height
+      ];
+
+      const node = (name, attrs = {}, text = "") => {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        if (text) el.textContent = text;
+        return el;
+      };
+
+      const distance = (a, b) => {
+        const pa = points[a];
+        const pb = points[b];
+        const lat = (pa[2] + pb[2]) / 2;
+        const dx = (pa[1] - pb[1]) * 111 * Math.cos(lat * Math.PI / 180);
+        const dy = (pa[2] - pb[2]) * 111;
+        return Math.hypot(dx, dy);
+      };
+
+      const totalDistance = day => day.stops.slice(1).reduce((sum, stop, index) => {
+        return sum + distance(day.stops[index][0], stop[0]);
+      }, 0);
+
+      const dayBounds = day => {
+        const lons = day.stops.map(stop => points[stop[0]][1]);
+        const lats = day.stops.map(stop => points[stop[0]][2]);
+        return {
+          minLon: Math.min(...lons),
+          maxLon: Math.max(...lons),
+          minLat: Math.min(...lats),
+          maxLat: Math.max(...lats)
+        };
+      };
+
+      const labelOffsets = {
+        PVG: [-52, -16], Manxin: [18, 24], Disney: [18, -12], Hotel: [-82, 32],
+        Wukang: [-78, -12], IAPM: [-6, 30], Huaihai: [30, 4], Xintiandi: [30, 24],
+        Bund: [24, -12], Magnolia: [30, -10], NorthBund: [30, -30], Yuyuan: [30, 4],
+        CityGod: [32, 28], Lujiazui: [30, -6], Nanjing: [-62, -12], Zhujiajiao: [22, 4],
+        K11: [-18, 44], Starbucks: [-86, 10], LVE: [24, -18], JoyCity: [24, -20], GateM: [28, 20]
+      };
+
+      const allPointIds = Object.keys(points);
+      const lodgingPointIds = allPointIds.filter(id => points[id][3] === "hotel");
+      const anchorPointIds = ["PVG", ...lodgingPointIds];
+
+      const drawText = (text, x, y, attrs = {}) => {
+        svg.append(node("text", {
+          x,
+          y,
+          fill: "var(--foreground)",
+          stroke: "var(--card)",
+          "stroke-width": "4",
+          "paint-order": "stroke",
+          "font-size": "12",
+          "font-weight": "600",
+          ...attrs
+        }, text));
+      };
+
+      const drawBase = () => {
+        svg.replaceChildren();
+        svg.append(
+          node("rect", { x: 1, y: 1, width: 998, height: 648, rx: 18, fill: "var(--land)", stroke: "var(--border)" })
+        );
+
+        [
+          [121.02, 31.09, 160, 110, "朱家角水鄉"],
+          [121.33, 31.145, 145, 100, "虹橋生活圈"],
+          [121.628, 31.094, 130, 98, "迪士尼度假區"]
+        ].forEach(([lon, lat, width, height, label]) => {
+          const [x, y] = project(lon, lat);
+          svg.append(node("rect", {
+            x: x - width / 2,
+            y: y - height / 2,
+            width,
+            height,
+            rx: 18,
+            fill: "var(--park)",
+            opacity: ".72"
+          }));
+          svg.append(node("text", {
+            x,
+            y: y + 5,
+            "text-anchor": "middle",
+            fill: "var(--muted-foreground)",
+            opacity: ".55",
+            "font-size": "13",
+            "font-weight": "600"
+          }, label));
+        });
+
+        [
+          ["青浦 / 朱家角", 121.07, 31.13],
+          ["虹橋 / 閔行", 121.36, 31.18],
+          ["浦西市中心", 121.47, 31.235],
+          ["浦東 / 陸家嘴", 121.535, 31.235],
+          ["國際旅遊度假區", 121.67, 31.125],
+          ["浦東機場", 121.79, 31.16]
+        ].forEach(([label, lon, lat]) => {
+          const [x, y] = project(lon, lat);
+          svg.append(node("text", {
+            x, y,
+            "text-anchor": "middle",
+            fill: "var(--muted-foreground)",
+            opacity: ".25",
+            "font-size": "18",
+            "font-weight": "600"
+          }, label));
+        });
+
+        const drawRoad = (coords, width, main = false) => {
+          const projected = coords.map(p => project(p[0], p[1]));
+          const d = `M${projected.map(p => `${p[0]},${p[1]}`).join(" L")}`;
+          svg.append(node("path", {
+            d,
+            fill: "none",
+            stroke: main ? "var(--road-main)" : "var(--road)",
+            "stroke-width": width,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            opacity: main ? ".74" : ".58"
+          }));
+          svg.append(node("path", {
+            d,
+            fill: "none",
+            stroke: "var(--card)",
+            "stroke-width": Math.max(1, width / 4),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            opacity: ".55"
+          }));
+        };
+
+        [
+          [[121.03, 31.12], [121.22, 31.145], [121.39, 31.18], [121.48, 31.225], [121.66, 31.145], [121.81, 31.145], 9, true],
+          [[121.36, 31.18], [121.43, 31.205], [121.48, 31.232], [121.51, 31.252], 7, true],
+          [[121.43, 31.165], [121.455, 31.19], [121.47, 31.218], [121.49, 31.242], 5, false],
+          [[121.41, 31.235], [121.46, 31.23], [121.505, 31.232], [121.54, 31.238], 5, false],
+          [[121.455, 31.16], [121.46, 31.19], [121.465, 31.22], [121.47, 31.255], 4, false],
+          [[121.62, 31.105], [121.66, 31.13], [121.69, 31.145], 5, false]
+        ].forEach(item => drawRoad(item.slice(0, -2), item[item.length - 2], item[item.length - 1]));
+
+        const river = [[121.39, 31.145], [121.45, 31.17], [121.48, 31.205], [121.49, 31.235], [121.515, 31.255], [121.55, 31.275]].map(p => project(p[0], p[1]));
+        const riverPath = `M${river[0][0]},${river[0][1]} C${river[1][0]},${river[1][1]} ${river[2][0]},${river[2][1]} ${river[3][0]},${river[3][1]} S${river[4][0]},${river[4][1]} ${river[5][0]},${river[5][1]}`;
+        svg.append(node("path", { d: riverPath, fill: "none", stroke: "var(--water)", "stroke-width": "26", "stroke-linecap": "round", opacity: ".82" }));
+        svg.append(node("path", { d: riverPath, fill: "none", stroke: "var(--border)", "stroke-width": "1.5", "stroke-linecap": "round", opacity: ".65" }));
+
+        const suzhou = [[121.43, 31.24], [121.47, 31.245], [121.5, 31.25], [121.53, 31.255]].map(p => project(p[0], p[1]));
+        svg.append(node("path", {
+          d: `M${suzhou[0][0]},${suzhou[0][1]} C${suzhou[1][0]},${suzhou[1][1]} ${suzhou[2][0]},${suzhou[2][1]} ${suzhou[3][0]},${suzhou[3][1]}`,
+          fill: "none",
+          stroke: "var(--water)",
+          "stroke-width": "8",
+          "stroke-linecap": "round",
+          opacity: ".82"
+        }));
+        const [riverLabelX, riverLabelY] = project(121.515, 31.222);
+        svg.append(node("text", {
+          x: riverLabelX,
+          y: riverLabelY,
+          fill: "var(--airport)",
+          opacity: ".52",
+          "font-size": "12",
+          "font-weight": "600"
+        }, "黃浦江"));
+      };
+
+      const drawRange = (day, color, opacity = 1) => {
+        const bounds = dayBounds(day);
+        const [x1, y1] = project(bounds.minLon, bounds.maxLat);
+        const [x2, y2] = project(bounds.maxLon, bounds.minLat);
+        const [cx, cy] = project((bounds.minLon + bounds.maxLon) / 2, (bounds.minLat + bounds.maxLat) / 2);
+        svg.append(node("ellipse", {
+          cx, cy,
+          rx: Math.max(Math.abs(x2 - x1) / 2 + 26, 34),
+          ry: Math.max(Math.abs(y2 - y1) / 2 + 24, 30),
+          fill: color,
+          "fill-opacity": ".08",
+          stroke: color,
+          "stroke-width": "3",
+          "stroke-dasharray": "8 8",
+          opacity
+        }));
+      };
+
+      const drawRoute = (day, index, selected) => {
+        const color = colors[index];
+        drawRange(day, color, selected ? 1 : .42);
+        const coords = day.stops.map(stop => project(points[stop[0]][1], points[stop[0]][2]));
+        const offset = selected ? 0 : (index - 3) * 1.5;
+        svg.append(node("polyline", {
+          points: coords.map(([x, y]) => `${x + offset},${y - offset}`).join(" "),
+          fill: "none",
+          stroke: color,
+          "stroke-width": selected ? "5" : "3",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: selected ? ".95" : ".56"
+        }));
+
+        const visibleStops = selected ? day.stops : [day.stops[0], day.stops[day.stops.length - 1]];
+        const seen = new Set();
+        visibleStops.forEach((stop, stopIndex) => {
+          const id = stop[0];
+          const point = points[id];
+          const key = selected ? `${id}-${stopIndex}` : id;
+          if (!selected && seen.has(key)) return;
+          seen.add(key);
+          const [x, y] = project(point[1], point[2]);
+          const number = selected ? String(stopIndex + 1) : "";
+          svg.append(node("circle", {
+            cx: x,
+            cy: y,
+            r: selected ? 12 : 6,
+            fill: selected ? color : "var(--card)",
+            stroke: selected ? "var(--card)" : color,
+            "stroke-width": "2",
+            opacity: selected ? 1 : .9
+          }));
+          if (number) {
+            svg.append(node("text", {
+              x,
+              y: y + 4,
+              "text-anchor": "middle",
+              fill: "var(--primary-foreground)",
+              "font-size": "11",
+              "font-weight": "600"
+            }, number));
+          }
+        });
+      };
+
+      const drawFixedMarkers = day => {
+        const selectedIds = new Set(day ? day.stops.map(stop => stop[0]) : []);
+        allPointIds.forEach(id => {
+          const p = points[id];
+          const [x, y] = project(p[1], p[2]);
+          const active = !day || selectedIds.has(id);
+          const type = p[3];
+
+          if (type === "hotel") {
+            svg.append(node("rect", {
+              x: x - 15,
+              y: y - 15,
+              width: 30,
+              height: 30,
+              rx: 8,
+              fill: "var(--hotel)",
+              stroke: "var(--card)",
+              "stroke-width": "3",
+              opacity: active ? "1" : ".88"
+            }));
+            svg.append(node("text", {
+              x,
+              y: y + 5,
+              "text-anchor": "middle",
+              fill: "var(--primary-foreground)",
+              "font-size": "14",
+              "font-weight": "700"
+            }, "住"));
+            return;
+          }
+
+          if (type === "airport") {
+            svg.append(node("circle", {
+              cx: x,
+              cy: y,
+              r: 11,
+              fill: "var(--airport)",
+              stroke: "var(--card)",
+              "stroke-width": "3",
+              opacity: active ? "1" : ".86"
+            }));
+            svg.append(node("text", {
+              x,
+              y: y + 4,
+              "text-anchor": "middle",
+              fill: "var(--primary-foreground)",
+              "font-size": "10",
+              "font-weight": "700"
+            }, "機"));
+            return;
+          }
+
+          svg.append(node("circle", {
+            cx: x,
+            cy: y,
+            r: active ? 7 : 5,
+            fill: active ? "var(--primary)" : "var(--poi)",
+            stroke: active ? "var(--card)" : "var(--muted-foreground)",
+            "stroke-width": active ? "2.5" : "1.5",
+            opacity: active ? ".96" : ".74"
+          }));
+        });
+      };
+
+      const drawLabels = ids => {
+        Array.from(new Set(ids)).forEach(id => {
+          const p = points[id];
+          const [x, y] = project(p[1], p[2]);
+          const [dx, dy] = labelOffsets[id] || [12, -12];
+          const isHotel = p[3] === "hotel";
+          drawText(p[0], x + dx, y + dy, {
+            "font-size": isHotel ? "14" : "12",
+            "font-weight": isHotel ? "700" : "600"
+          });
+        });
+      };
+
+      const renderList = dayIndex => {
+        list.replaceChildren();
+        legend.replaceChildren();
+        if (dayIndex === "all") {
+          panelTitle.textContent = "每日顏色";
+          days.forEach((day, index) => {
+            const item = document.createElement("span");
+            const swatch = document.createElement("span");
+            swatch.className = "swatch";
+            swatch.style.background = colors[index];
+            item.append(swatch, `${day.date} ${day.label}`);
+            legend.append(item);
+          });
+          const overview = [
+            "07.05 機場到度假區",
+            "07.06 迪士尼集中活動",
+            "07.07 浦西市中心到外灘",
+            "07.08 老城廂與陸家嘴",
+            "07.09 朱家角跨區最大",
+            "07.10 市中心到徐匯西岸",
+            "07.11 虹橋住宿到浦東機場"
+          ];
+          overview.forEach(text => {
+            const li = document.createElement("li");
+            li.textContent = text;
+            list.append(li);
+          });
+          return;
+        }
+
+        const index = Number(dayIndex);
+        const day = days[index];
+        panelTitle.textContent = `${day.date} ${day.label}`;
+        day.stops.forEach(stop => {
+          const li = document.createElement("li");
+          li.textContent = `${stop[1]}　${points[stop[0]][0]}`;
+          list.append(li);
+        });
+      };
+
+      const render = (dayIndex = "all") => {
+        activeDay = dayIndex;
+        const showAll = showAllLabels.checked;
+        drawBase();
+        if (dayIndex === "all") {
+          days.forEach((day, index) => drawRoute(day, index, false));
+          drawFixedMarkers();
+          drawLabels(showAll ? allPointIds : anchorPointIds);
+          title.textContent = "全部行程總覽";
+          note.textContent = showAll
+            ? "已顯示全部地點名稱；若覺得擁擠，可取消勾選，只保留住宿與機場標籤。"
+            : "顯示 7 天行程線條；預設只標住宿與機場，避免市中心標籤互相覆蓋。";
+        } else {
+          const index = Number(dayIndex);
+          const day = days[index];
+          const dayPointIds = day.stops.map(stop => stop[0]);
+          drawFixedMarkers(day);
+          drawRoute(day, index, true);
+          drawLabels(showAll ? allPointIds : [...dayPointIds, ...lodgingPointIds]);
+          title.textContent = `${day.date} ${day.label}`;
+          note.textContent = showAll
+            ? `${day.note}　目前也顯示全部地點名稱；估算直線移動總量約 ${totalDistance(day).toFixed(1)} km。`
+            : `${day.note}　只標當日地點與住宿點；估算直線移動總量約 ${totalDistance(day).toFixed(1)} km。`;
+        }
+        renderList(dayIndex);
+      };
+
+      buttons.forEach(button => {
+        button.addEventListener("click", () => {
+          const selected = button.dataset.day;
+          buttons.forEach(btn => btn.setAttribute("aria-pressed", String(btn === button)));
+          render(selected);
+        });
+      });
+
+      showAllLabels.addEventListener("change", () => render(activeDay));
+
+      render("all");
+    })();
+  </script>
+</div>
+</body>
+</html>
